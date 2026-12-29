@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{9.07in}
+\setlength{\topmargin}{-.65in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\D}{D_F}
+\newcommand{\bs}{\setminus}
+\newcommand{\ord}{\succeq_F}
+\newcommand{\ar}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title{Computing the meet of worker-quasi-stable matchings}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bonifacio, Gui\~naz\'u, Juarez, Neme and Oviedo proved that worker-quasi-stable matchings form a lattice. We give a direct algorithm for its meet, rather than taking the join of all common lower bounds. First impose the two upper bounds on the firms' menus. Then let workers compare current offers with every contract excluded from those menus. Rejected offers are deleted permanently. For $n$ contracts, at most $n$ deletion rounds suffice, with two aggregate choices per round. The same proof gives arbitrary meets without finiteness or aggregate demand, and without consistency on the workers' side. On infinite markets every ordinal occurs as the first stationary stage of parallel deletion.
+\end{abstract}
+
+\section{The question and the algorithm}
+
+In the concluding paragraph on lattice operations in \cite[\S6, author version p.~20]{BG}, the authors ask how to compute the meet of any two worker-quasi-stable matchings. Their Theorem~1 already proves existence. The question is to construct the meet directly, as they do for the join. It is repeated for many-to-many markets in \cite[\S5, p.~15]{BJM}. We give another proof of the known finite meet theorem that does not first construct the join. The method also answers the computational question. We make no priority claim.
+
+Here is the original model \cite[\S\S2--3]{BG}. A worker ranks firms and unemployment strictly. Each firm chooses from any set of workers. Its choice is substitutable and consistent, in the sense defined below. A matching assigns at most one job per worker; the firm's roster and the workers' assignments agree. Individual rationality means that each employed worker prefers the job to unemployment and each firm chooses its entire roster. A new pair blocks if the firm would choose the worker on adding her to its roster and she prefers the firm to her assignment. In a worker-quasi-stable matching, individual rationality holds and only unemployed workers may participate in blocking pairs.
+
+Use the set $X$ of possible firm--worker pairs, and identify a matching with its edges. Write $F(P)$ for the union of firms' choices from their incident edges in $P$, and $W(P)$ for the set of workers' favorite acceptable edges in $P$, one per worker with an acceptable option. Firms compare assignments by the Blair order
+\[
+ A\ord Y\quad\Longleftrightarrow\quad F(A\cup Y)=A.
+\]
+This is a comparison at every firm, not an ordering by the number of hires.
+
+\paragraph{Algorithm.} For either input $A$ form its menu
+\[
+ H(A)=A\cup\{x\in X:x\notin F(A\cup\{x\})\}.
+\]
+Start at $P=H(A)\cap H(B)$ for the two inputs $A,B$. Repeat:
+\begin{enumerate}
+\item Compute $E=F(P)$ and $V=W((X\bs P)\cup E)$.
+\item If $E\subseteq V$, return $E$. Otherwise replace $P$ by $P\bs(E\bs V)$.
+\end{enumerate}
+The excluded contracts in $X\bs P$ cannot be assigned. They can still defeat an offer. For example, suppose a worker has a potential job at each of two firms. In one input she holds the less preferred job and the other firm has a better hire. In the second input she is unemployed, her preferred firm is empty and her other firm has a better hire. A common lower bound cannot fill the empty firm if all its jobs are acceptable to it. Yet that vacancy prevents the worker from holding the less preferred job. Section~\ref{sec:delay} makes this example precise and iterates it.
+
+\begin{theorem}\label{th:main}
+For every pair of worker-quasi-stable matchings in the finite model above, the returned matching is their greatest worker-quasi-stable common lower bound under $\ord$. With $n=|X|$, initialization takes at most $2n$ aggregate firm choices. There are at most $n$ strict updates and one final test, each using one aggregate choice on each side. No law of aggregate demand is required.
+\end{theorem}
+
+These counts are oracle counts, not running times for evaluating a succinctly given choice rule. A call on one side can be implemented by one simultaneous call to each of that side's agents. The procedure never lists feasible assignments or common lower bounds.
+
+\section{Menus and the order}
+
+For the proof let $X$ be any set of contracts. A choice rule $C$ has $C(P)\subseteq P$ for all $P\subseteq X$. Write
+\begin{align*}
+ C(R)\cap P&\subseteq C(P) &&(P\subseteq R),\\
+ C(P)&=C(R) &&(C(R)\subseteq P\subseteq R)
+\end{align*}
+for substitutability and consistency, respectively. We require both of $F$, but only substitutability of $W$. These conditions pass from agents to aggregate rules: the incident menus on one side partition the contracts, and the respective inclusions restrict to each part. Consistency here allows deletion of a whole set, not just one rejected contract.
+
+Define the set of offers that firms would make one at a time by
+\[
+ \D(P)=\{x:x\in F(P\cup\{x\})\}.
+\]
+It reverses inclusion by substitutability, and $P\cap\D(P)=F(P)$. Let
+\[
+ \Q=\{Y:F(Y)=Y,\quad Y\subseteq W(\D(Y))\}.
+\]
+For $F(Y)=Y$ we have $Y\subseteq\D(Y)$. Thus the second condition implies $W(Y)=Y$ by substitution. More generally it is equivalent to
+\[
+       Y\subseteq W(Y\cup T)\qquad\text{for every }T\subseteq \D(Y):
+\]
+contract the menu for the forward implication and take $T=\D(Y)$ for the converse. With local choice rules this is precisely the worker condition in \cite[Definition~2, p.~7]{BJM}. Each worker can test her own subset, and testing the full set simultaneously tests them all. Exchanging sides gives the firm version.
+
+In the original model the second condition says that every assigned edge is acceptable and wins against every willing alternative at its worker. It precludes two assignments to one worker, since the rankings are strict. Conversely, for an individually rational matching, losing this comparison is exactly a blocking pair at an employed worker. There is no test to pass at an unemployed worker. This proves the translation in both directions without imposing a constraint on firms' roster sizes.
+
+\begin{lemma}[Ceilings]\label{lem:cap}
+If $F(A)=A$, then $F(H(A))=A$ and, for every $Y$,
+\[
+      A\ord Y\quad\Longleftrightarrow\quad Y\subseteq H(A).
+\]
+If also $F(Y)=Y$, this is equivalent to $H(Y)\subseteq H(A)$.
+\end{lemma}
+\begin{proof}
+A chosen edge of $H(A)$ outside $A$ would survive contraction to $A$ plus that edge, contrary to the definition of $H(A)$. Consistency then gives $F(H(A))=F(A)=A$. The same sandwich proves sufficiency of $Y\subseteq H(A)$. For necessity, if $F(A\cup Y)=A$ then consistency gives $F(A\cup\{x\})=A$ for every $x\in Y$.
+
+Finally suppose $A\ord Y$. Each choice from $A\cup H(Y)$ outside $A$ survives contraction to $H(Y)$, so belongs to $Y$. Consistency permits contraction to $A\cup Y$, where the choice is $A$. Thus $A\ord H(Y)$, as required. The converse follows from $Y\subseteq H(Y)$.
+\end{proof}
+
+The individual test is the desirability criterion of \cite[Lemma~1]{DS} specialized to self-chosen upper bounds. In particular the order on self-chosen sets is a partial order: the map $H$ represents it by inclusion and $F$ recovers the set. Also
+\begin{equation}\label{eq:read}
+  Y\subseteq P\quad\Longrightarrow\quad F(P)\ord Y
+\end{equation}
+by consistency on $F(P)\cup Y\subseteq P$. The distinction between inclusion and dominance will matter at the last step of the algorithm.
+
+\section{Why the deletion works}
+
+For any menu $P$ define
+\[
+ B(P)=(X\bs P)\cup F(P),\qquad
+ T(P)=P\bs\bigl(F(P)\bs W(B(P))\bigr).
+\]
+The pool $B(P)$ need not equal $\D(P)$ on arbitrary menus. For instance at $P=\varnothing$ it contains even contracts that firms always reject. The proof below needs an equality only on canonical menus.
+
+\begin{lemma}\label{lem:fixed}
+The map $T$ is increasing for inclusion and $T(P)\subseteq P$. It has the following two properties:
+\begin{align*}
+ Y\in\Q &\implies T(H(Y))=H(Y),\\
+ T(P)=P &\implies F(P)\in\Q.
+\end{align*}
+\end{lemma}
+\begin{proof}
+If $P\subseteq R$, every element of $B(R)$ still in $P$ is in $F(P)$ by substitution, so $B(R)\subseteq B(P)$. Suppose $x\in P$ is deleted from $R$. Then $x\in F(R)\cap P\subseteq F(P)$. If workers chose $x$ from $B(P)$, they would choose it from the smaller pool $B(R)$ containing $x$. Thus it is deleted from $P$ as well. This proves monotonicity; deflation is immediate.
+
+For $F(Y)=Y$, Lemma~\ref{lem:cap} and $Y\subseteq\D(Y)$ give
+\[
+ B(H(Y))=(\D(Y)\bs Y)\cup Y=\D(Y).
+\]
+Consequently $Y\in\Q$ protects its entire menu $H(Y)$ from deletion.
+
+Conversely, put $Z=F(P)$ at a fixed menu. Consistency gives $F(Z)=Z$, and \eqref{eq:read} gives $P\subseteq H(Z)$. Hence
+\[
+ Z\subseteq\D(Z)=B(H(Z))\subseteq B(P).
+\]
+Since $Z\subseteq W(B(P))$, contracting to $\D(Z)$ preserves $Z$.
+\end{proof}
+
+\begin{theorem}\label{th:all}
+Let $\LL$ be any family of sets $A$ with $F(A)=A$, and let $K=\bigcap_{A\in\LL}H(A)$, with empty intersection $X$. There is a greatest fixed menu $P_*$ of $T$ contained in $K$. Then $Z=F(P_*)$ is the greatest element of $\Q$ below every member of $\LL$, and $P_*=H(Z)$. In particular $(\Q,\ord)$ is a complete lattice.
+\end{theorem}
+\begin{proof}
+Take the union of all fixed menus inside $K$. Monotonicity implies its image contains each of them; deflation gives the other inclusion. This proves the assertion about $P_*$ without finiteness.
+
+By Lemma~\ref{lem:fixed}, $Z\in\Q$. Since $Z\subseteq P_*\subseteq K$, Lemma~\ref{lem:cap} makes $Z$ a lower bound. For any other such $Y\in\Q$, its full menu $H(Y)$ lies in $K$ by the same lemma and is fixed by Lemma~\ref{lem:fixed}. Thus $Y\subseteq H(Y)\subseteq P_*$. Equation~\eqref{eq:read} gives $Z\ord Y$. Taking $Y=Z$ shows $H(Z)\subseteq P_*$, and $Z\ord P_*$ gives the reverse inclusion. All meets, including the empty one, therefore exist. The meet of the upper bounds gives each join.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The algorithm starts at $K$ for $\LL=\{A,B\}$. Every step preserves $P_*$ as a subset by monotonicity. Each strict update removes at least one contract, so the process reaches a fixed menu in at most $n$ updates. It must be $P_*$. Theorem~\ref{th:all} and the translation in Section~2 prove the claim. The two initialization tests per edge and the displayed update give the stated oracle bound.
+\end{proof}
+
+\paragraph{Independent checks.}
+Deleting just a nonempty subset of the proposed deletions also preserves $P_*$: the new menu lies between $T(P)$ and $P$. Hence any such finite schedule run to exhaustion gives the same answer. Moreover, throughout the algorithm every excluded contract actually belongs to $\D(P)$. Initially an excluded edge is outside some $H(A)$ and thus in $\D(A)=B(H(A))$. To see it is desirable at $H(A)$, consistency and substitution imply
+$F(R\cup U)=F(F(R)\cup U)$: the left choice lies in $F(R)\cup U$ by substitution, so apply consistency. Use $R=H(A)$ and $U$ the singleton edge. Now contract to $P$. Newly excluded edges belong to $F(P)$ before deletion and remain individually desirable by antitonicity. At limit intersections each absent edge was already absent earlier. Thus the algorithm tests exactly the relevant outside offers, even though Lemma~\ref{lem:fixed} holds on all menus.
+
+\section{How long can deletion take?}\label{sec:delay}
+
+For an infinite market put $P_0=K$, $P_{\xi+1}=T(P_\xi)$, and intersect all earlier menus at a limit. Every menu contains $P_*$. There must be a stationary stage: the distinct menus before it would otherwise inject arbitrarily large ordinals into the power set of $X$. The first stationary menu is $P_*$. This is an order construction, not a finite algorithm for infinite input.
+
+\begin{proposition}\label{prop:tree}
+For each ordinal $\alpha$ there is a market with two worker-quasi-stable inputs for which the first $\xi$ satisfying $P_{\xi+1}=P_\xi$ is $\alpha$. For a positive integer $k$ this can be done with $3k+1$ acceptable edges, with unit demand on both sides.
+\end{proposition}
+\begin{proof}
+For zero take the empty market. Otherwise take a rooted tree with rank $\alpha$ at the root and recursion $r(v)=\sup_{u\text{ child of }v}(r(u)+1)$. Use finite strictly decreasing sequences of ordinals starting at $\alpha$, ranked by the last entry. For a positive integer $k$ instead take a single path of length $k$.
+
+There is a firm at each vertex. For every nonroot $v$ there is a worker $w_v$ with two jobs: $a_v$ at the parent and $b_v$ at $v$. She ranks $b_v$ above $a_v$ above unemployment. Each vertex $v$ also has a private job $d_v$ at that firm with its own worker who wants only that job. The firm chooses the entire highest nonempty tier on offer:
+\[
+ \{d_v\}\quad\text{then}\quad \{a_u:u\text{ a child of }v\}
+ \quad\text{then}\quad \{b_v\}\quad\text{(omit at root)}.
+\]
+It chooses nothing from the empty menu. Contraction retaining a chosen edge keeps it in the top occupied tier; retaining the whole chosen tier keeps the choice unchanged. Thus both firm axioms hold also with infinitely many children. Missing pairs can be made unacceptable on both sides.
+
+In the first input assign every $a_v$ and every leaf's private job. In the second assign only the nonleaf private jobs. All rosters choose themselves. In the first input no $w_v$ can move to $b_v$: the firm there holds either a nonempty child tier or its private job. In the second all $w_v$ are unemployed, and employed private workers have no other acceptable option. Thus both inputs are in $\Q$.
+
+In $K$ the private jobs are absent: at a nonleaf the private job would be taken over the first roster and at a leaf over the second. A leaf's $b_v$ is excluded by its empty second roster. All $a_v$ and all nonleaf $b_v$ are present, by the two tier comparisons. Throughout deletion every nonleaf $b_v$ stays: whenever offered it is the worker's first choice. Each surviving $a_v$ is a current offer. It loses precisely when $b_v$ is in the pool. For a leaf this holds from the start; for a nonleaf it holds exactly when all child jobs $a_u$ there are gone.
+
+Inductively $a_v$ is present at stage $\xi$ exactly when $\xi\le r(v)$. Indeed, all child jobs are gone at that stage exactly when $\xi\ge r(v)$; hence precisely the edges of rank $\xi$ are deleted. At limits the assertion follows by intersection. Every rank below $\alpha$ occurs off the root, and no other deletion occurs. On the path the $k$ workers with two options and the $k+1$ private jobs give the asserted count.
+\end{proof}
+
+Even at $k=1$ the sole job in $K$ would be retained if one simply solved the restricted market. In the original market the leaf vacancy defeats it, and the meet is empty. The proposition concerns the parallel update above, not a lower bound for all algorithms.
+
+\section{Comparison and verification}
+
+\paragraph{What is being computed.}
+The join construction and minimum in \cite[Theorem~1]{BG} imply finite meet existence. Under the exchange of sides, Yang \cite[Definition~4 and Theorem~2, pp.~8--9]{Yang} gives a meet formula: collect every quasi-stable common lower bound, take their union and apply the ordered side's choice. We obtain the same object. Here the two comparisons with the inputs are imposed on individual contracts \emph{before} testing quasi-stability. The intermediate menus need not even be matchings. The fixed-menu argument proves that the retained menu contains the whole hull of each admissible lower bound, with no search over those bounds.
+
+\paragraph{Why not compute a stable meet?}
+Wu and Roth \cite[Remark~4.7]{WR} discuss when a pointwise meet works for envy-free matchings. The re-equilibration operators of \cite{BG,BJM} target stability. Danilov and Koshevoy \cite[\S5]{DK} move a covering pair of menus from a choice inclusion toward equality. Danilov and Shamkanov \cite[\S6]{DS} iterate composed desirability maps toward a stable system. Here we keep an upper constraint and stop at inclusion, not equality. In Proposition~\ref{prop:tree} with $k=1$ the empty answer is not stable, so returning a stable outcome of the original market cannot work in general. The firms' unanimous order studied in \cite{strong} is a different order; we do not claim an algorithm for that problem.
+
+\paragraph{Relation to deferred acceptance.}
+There is a familiar implementation. Restrict firms to $K$ and let workers choose
+$W^O(S)=W(S\cup O)\cap K$ for $S\subseteq K$, where $O=X\bs K$. This preserves substitution and, if present, consistency: a contraction retaining the inside choices still retains all outside options. In a cumulative round the old rejections $K\bs P$ together with the new offers $F(P)$ are put before $W^O$. This gives exactly the deletion test above. Thus we do not claim a new proposal protocol. The reduction consists of identifying the cap and the outside options and proving optimality over all original quasi-stable lower bounds, not just stable outcomes in the auxiliary market.
+
+\paragraph{Proof coverage.}
+The accompanying \texttt{Key.lean} uses Lean 4.36.0 and Mathlib. It verifies the ceiling test, monotone deletion, maximum fixed menu readout, finite bound and result, and arbitrary-set existence. The theorem \texttt{original\_meet} uses worker identities, acceptability and strict comparisons on edges, with the blocking-pair definition; \texttt{all\_offers} checks the all-submenus formulation. The passage from agent lists to aggregate firm choice, oracle accounting, asynchronous schedules, transfinite iteration and Proposition~\ref{prop:tree} are paper arguments. The formal result is a set-theoretic correctness proof, not executable choice-oracle code.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{BG} A.~G. Bonifacio, N. Gui\~naz\'u, N. Juarez, P. Neme and J. Oviedo.
+The lattice of worker-quasi-stable matchings.
+\emph{Games and Economic Behavior} 135 (2022), 188--200.
+\href{https://doi.org/10.1016/j.geb.2022.06.004}{doi:10.1016/j.geb.2022.06.004}.
+\href{https://arxiv.org/pdf/2103.16330v4\#page=20}{Author version, \S6, p.~20}.
+
+\bibitem{BJM} A.~G. Bonifacio, N. Juarez and P.~B. Manasero.
+Lattice operations for the stable set in many-to-many markets via re-equilibration dynamics.
+\ar{2407.21198v4}, 2026.
+
+\bibitem{strong} A.~G. Bonifacio, N. Juarez and P.~B. Manasero.
+The lattice of worker-quasi-stable matchings under strong substitutability for firms.
+\ar{2612.05955}, 2026.
+
+\bibitem{DK} V.~I. Danilov and G.~A. Koshevoy.
+Stable sets of contracts in two-sided markets. \ar{2108.06786}, 2021.
+
+\bibitem{DS} V.~I. Danilov and D.~S. Shamkanov.
+A short way to stability. \ar{2511.16104}, November 2026 version.
+
+\bibitem{WR} Q. Wu and A.~E. Roth.
+The lattice of envy-free matchings.
+\emph{Games and Economic Behavior} 109 (2018), 201--211.
+
+\bibitem{Yang} Y.-Y. Yang. Reachable stability lattices after population shocks.
+\ar{2305.17948v11}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

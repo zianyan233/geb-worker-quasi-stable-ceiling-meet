@@ -1,0 +1,13 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'CeilingMeet.ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.step_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.direct_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.all_offers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CeilingMeet.original_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+two-by-two: firm rules 6 profiles 1296 ordered pairs 7914
+path lengths 1..64: exact rejection order and terminal outcome passed
+exit=0
