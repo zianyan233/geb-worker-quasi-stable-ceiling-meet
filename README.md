@@ -1,5 +1,7 @@
 # Computing the meet of worker-quasi-stable matchings
 
+[Zenodo DOI](https://doi.org/10.5281/zenodo.25745547)
+
 **Independent preprint · 2026-12-29** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 [Bonifacio et al., §6, author version p. 20](https://arxiv.org/pdf/2103.16330v4#page=20). Another proof of the known finite lattice meet theorem and a direct answer to the computational question. For any two worker-quasi-stable matchings, delete rejected offers under both firm Blair ceilings in at most as many strict rounds as contracts. Unlike [Yang, Theorem 2](https://arxiv.org/pdf/2305.17948v11#page=9), this does not list common lower bounds. No priority claim.
